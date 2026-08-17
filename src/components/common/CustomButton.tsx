@@ -1,0 +1,132 @@
+import React from 'react';
+import { Text, StyleSheet, TouchableOpacity, ViewStyle, TextStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
+import { FONTS } from '../../theme/theme';
+import { soundService } from '../../services/soundService';
+import { hapticsService } from '../../services/hapticsService';
+
+interface CustomButtonProps {
+  title: string;
+  onPress: () => void;
+  variant?: 'primary' | 'secondary' | 'accent' | 'glass' | 'danger';
+  icon?: string;
+  iconPosition?: 'left' | 'right';
+  style?: ViewStyle;
+  textStyle?: TextStyle;
+  disabled?: boolean;
+  size?: 'small' | 'medium' | 'large';
+}
+
+export const CustomButton: React.FC<CustomButtonProps> = ({
+  title,
+  onPress,
+  variant = 'primary',
+  icon,
+  iconPosition = 'left',
+  style,
+  textStyle,
+  disabled = false,
+  size = 'medium',
+}) => {
+  const handlePress = () => {
+    if (disabled) return;
+    soundService.playTap();
+    hapticsService.light();
+    onPress();
+  };
+
+  const getGradientColors = (): [string, string] => {
+    if (disabled) return ['#475569', '#334155'];
+    switch (variant) {
+      case 'primary':
+        return ['#00E5FF', '#0284C7'];
+      case 'secondary':
+        return ['#8A2BE2', '#6D28D9'];
+      case 'accent':
+        return ['#FF007A', '#BE185D'];
+      case 'danger':
+        return ['#EF4444', '#B91C1C'];
+      case 'glass':
+      default:
+        return ['rgba(30, 41, 59, 0.8)', 'rgba(15, 23, 42, 0.8)'];
+    }
+  };
+
+  const paddingVertical = size === 'small' ? 8 : size === 'medium' ? 12 : 16;
+  const paddingHorizontal = size === 'small' ? 14 : size === 'medium' ? 20 : 28;
+  const fontSize = size === 'small' ? 13 : size === 'medium' ? 15 : 17;
+  const iconSize = size === 'small' ? 16 : size === 'medium' ? 18 : 22;
+
+  return (
+    <TouchableOpacity
+      activeOpacity={0.85}
+      onPress={handlePress}
+      disabled={disabled}
+      style={[styles.wrapper, style]}
+    >
+      <LinearGradient
+        colors={getGradientColors()}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          styles.gradientContainer,
+          {
+            paddingVertical,
+            paddingHorizontal,
+            opacity: disabled ? 0.6 : 1,
+            borderColor: variant === 'glass' ? 'rgba(51, 65, 85, 0.8)' : 'transparent',
+            borderWidth: variant === 'glass' ? 1 : 0,
+          },
+        ]}
+      >
+        {icon && iconPosition === 'left' && (
+          <Ionicons
+            name={icon as any}
+            size={iconSize}
+            color="#FFFFFF"
+            style={styles.iconLeft}
+          />
+        )}
+        <Text style={[styles.titleText, { fontSize }, textStyle]}>{title}</Text>
+        {icon && iconPosition === 'right' && (
+          <Ionicons
+            name={icon as any}
+            size={iconSize}
+            color="#FFFFFF"
+            style={styles.iconRight}
+          />
+        )}
+      </LinearGradient>
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  wrapper: {
+    borderRadius: 14,
+    overflow: 'hidden',
+  },
+  gradientContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 14,
+    elevation: 4,
+    shadowColor: '#00E5FF',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+  },
+  titleText: {
+    fontFamily: FONTS.bold,
+    color: '#FFFFFF',
+    letterSpacing: 0.5,
+  },
+  iconLeft: {
+    marginRight: 8,
+  },
+  iconRight: {
+    marginLeft: 8,
+  },
+});
