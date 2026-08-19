@@ -54,7 +54,9 @@ export const ClueBar: React.FC<ClueBarProps> = ({ onOpenClueList }) => {
         {
           backgroundColor: theme.surface,
           borderColor: theme.border,
-          shadowColor: theme.primaryGlow,
+          shadowColor: theme.isDark ? theme.primaryGlow : 'rgba(0,0,0,0.05)',
+          shadowOpacity: theme.isDark ? 0.15 : 0.04,
+          elevation: theme.isDark ? 3 : 1,
         },
       ]}
     >
@@ -78,8 +80,11 @@ export const ClueBar: React.FC<ClueBarProps> = ({ onOpenClueList }) => {
             style={[
               styles.tag,
               {
-                backgroundColor:
-                  activeClue.direction === 'across' ? 'rgba(0, 229, 255, 0.15)' : 'rgba(138, 43, 226, 0.15)',
+                backgroundColor: theme.isDark
+                  ? activeClue.direction === 'across'
+                    ? 'rgba(0, 229, 255, 0.15)'
+                    : 'rgba(138, 43, 226, 0.15)'
+                  : theme.surfaceSubtle,
                 borderColor:
                   activeClue.direction === 'across' ? theme.primary : theme.secondary,
               },

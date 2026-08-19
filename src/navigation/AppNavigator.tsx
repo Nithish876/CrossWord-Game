@@ -14,6 +14,7 @@ import { GameScreen } from '../screens/GameScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { RegisterScreen } from '../screens/RegisterScreen';
 import { ForgotPasswordScreen } from '../screens/ForgotPasswordScreen';
+import { ProfileScreen } from '../screens/ProfileScreen';
 import { RootTabParamList, RootStackParamList } from '../types';
 import { FONTS } from '../theme/theme';
 
@@ -130,6 +131,13 @@ export const AppNavigator: React.FC = () => {
           component={ForgotPasswordScreen}
           options={{
             animation: 'slide_from_bottom',
+          }}
+        />
+        <Stack.Screen
+          name="Profile"
+          component={ProfileScreen}
+          options={{
+            animation: 'slide_from_right',
           }}
         />
       </Stack.Navigator>

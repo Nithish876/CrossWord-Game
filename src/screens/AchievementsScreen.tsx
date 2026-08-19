@@ -5,11 +5,15 @@ import {
   StyleSheet,
   ScrollView,
   SafeAreaView,
+  StatusBar,
+  TouchableOpacity,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 import { useProgress } from '../context/ProgressContext';
 import { useSettings } from '../context/SettingsContext';
+import { useAuth } from '../context/AuthContext';
 import { HeaderBar } from '../components/common/HeaderBar';
 import { RankBadge } from '../components/common/RankBadge';
 import { RANKS } from '../data/ranks';
@@ -18,9 +22,12 @@ import { FONTS } from '../theme/theme';
 export const AchievementsScreen: React.FC = () => {
   const { stats, currentRank, achievements } = useProgress();
   const { theme } = useSettings();
+  const { user } = useAuth();
+  const navigation = useNavigation<any>();
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} backgroundColor={theme.background} />
       <HeaderBar />
 
       <ScrollView
@@ -231,6 +238,174 @@ export const AchievementsScreen: React.FC = () => {
             })}
           </View>
         </View>
+
+        {/* Global Solvers Leaderboard */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>Global Solvers Leaderboard</Text>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Profile')}
+              style={[styles.editProfileBtn, { backgroundColor: theme.surfaceSubtle, borderColor: theme.border }]}
+            >
+              <Ionicons name="create-outline" size={14} color={theme.primary} />
+              <Text style={[styles.editProfileBtnText, { color: theme.primary }]}>Customize Avatar</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.leaderboardList}>
+            {[
+              {
+                id: 'rival_1',
+                rankNum: 1,
+                name: 'Elena Rostova',
+                avatarIcon: 'telescope-outline',
+                avatarColor: '#7C3AED',
+                tier: 'Legendary',
+                tierColor: '#A855F7',
+                xp: 2850,
+                stars: 48,
+                status: '⚡ Speed-solving every morning with coffee',
+                isCurrentUser: false,
+              },
+              {
+                id: 'rival_2',
+                rankNum: 2,
+                name: 'Marcus Vance',
+                avatarIcon: 'trophy-outline',
+                avatarColor: '#D97706',
+                tier: 'Grandmaster',
+                tierColor: '#EAB308',
+                xp: 2120,
+                stars: 42,
+                status: '🏆 30-day streak unbroken!',
+                isCurrentUser: false,
+              },
+              {
+                id: 'user_player',
+                rankNum: stats.xp >= 2850 ? 1 : stats.xp >= 2120 ? 2 : 3,
+                name: user?.username || 'Word Solver',
+                avatarIcon: user?.avatarIcon || 'person-outline',
+                avatarColor: user?.avatarColor || '#0284C7',
+                tier: currentRank.tier,
+                tierColor: currentRank.color,
+                xp: stats.xp,
+                stars: stats.starsCount,
+                status: user?.dailyStatus || 'Solving daily crossword puzzles ☕',
+                isCurrentUser: true,
+              },
+              {
+                id: 'rival_3',
+                rankNum: 4,
+                name: 'Aria Chen',
+                avatarIcon: 'school-outline',
+                avatarColor: '#059669',
+                tier: 'Master II',
+                tierColor: '#10B981',
+                xp: 1450,
+                stars: 36,
+                status: '📖 Exploring all vocab stages',
+                isCurrentUser: false,
+              },
+              {
+                id: 'rival_4',
+                rankNum: 5,
+                name: 'David Miller',
+                avatarIcon: 'book-outline',
+                avatarColor: '#DB2777',
+                tier: 'Scholar I',
+                tierColor: '#3B82F6',
+                xp: 980,
+                stars: 28,
+                status: '🧩 Crossword enthusiast from NYC',
+                isCurrentUser: false,
+              },
+            ].map((player) => {
+              const isDark = theme.isDark;
+              return (
+                <View
+                  key={player.id}
+                  style={[
+                    styles.leaderboardCard,
+                    {
+                      backgroundColor: player.isCurrentUser
+                        ? (isDark ? 'rgba(2, 132, 199, 0.12)' : '#F0F9FF')
+                        : theme.surface,
+                      borderColor: player.isCurrentUser ? theme.primary : theme.border,
+                      borderWidth: player.isCurrentUser ? 1.5 : 1,
+                    },
+                  ]}
+                >
+                  {/* Rank Position */}
+                  <View
+                    style={[
+                      styles.rankNumBox,
+                      {
+                        backgroundColor:
+                          player.rankNum === 1
+                            ? '#CA8A04'
+                            : player.rankNum === 2
+                            ? '#64748B'
+                            : player.rankNum === 3
+                            ? '#B45309'
+                            : theme.surfaceSubtle,
+                      },
+                    ]}
+                  >
+                    <Text style={styles.rankNumText}>#{player.rankNum}</Text>
+                  </View>
+
+                  {/* Player Avatar */}
+                  <View
+                    style={[
+                      styles.leaderboardAvatar,
+                      {
+                        backgroundColor: player.avatarColor,
+                        borderColor: player.tierColor,
+                      },
+                    ]}
+                  >
+                    <Ionicons name={player.avatarIcon as any} size={18} color="#FFFFFF" />
+                  </View>
+
+                  {/* Name, Tier & Thought Cloud */}
+                  <View style={styles.leaderboardMiddle}>
+                    <View style={styles.leaderboardNameRow}>
+                      <Text style={[styles.leaderboardName, { color: theme.text }]} numberOfLines={1}>
+                        {player.name}
+                      </Text>
+                      {player.isCurrentUser && (
+                        <View style={[styles.youPill, { backgroundColor: theme.primary }]}>
+                          <Text style={styles.youPillText}>YOU</Text>
+                        </View>
+                      )}
+                      <View style={[styles.tierTag, { borderColor: player.tierColor }]}>
+                        <Text style={[styles.tierTagText, { color: player.tierColor }]}>
+                          {player.tier}
+                        </Text>
+                      </View>
+                    </View>
+
+                    {/* Daily Status Cloud */}
+                    {player.status ? (
+                      <View style={[styles.leaderboardCloudBubble, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#F5F5F4', borderColor: theme.border }]}>
+                        <Ionicons name="chatbubble-ellipses-outline" size={10} color={theme.primary} />
+                        <Text style={[styles.leaderboardCloudText, { color: theme.textSecondary }]} numberOfLines={1}>
+                          "{player.status}"
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+
+                  {/* XP / Stars */}
+                  <View style={styles.leaderboardStats}>
+                    <Text style={[styles.leaderboardXP, { color: theme.primary }]}>{player.xp} XP</Text>
+                    <Text style={[styles.leaderboardStars, { color: theme.gold }]}>{player.stars} ⭐</Text>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -420,6 +595,117 @@ const styles = StyleSheet.create({
   },
   rewardText: {
     fontFamily: FONTS.bold,
+    fontSize: 11,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  editProfileBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  editProfileBtnText: {
+    fontFamily: FONTS.bold,
+    fontSize: 11,
+  },
+  leaderboardList: {
+    gap: 8,
+  },
+  leaderboardCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    borderRadius: 16,
+    gap: 10,
+  },
+  rankNumBox: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rankNumText: {
+    fontFamily: FONTS.bold,
+    fontSize: 11,
+    color: '#FFFFFF',
+  },
+  leaderboardAvatar: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  leaderboardMiddle: {
+    flex: 1,
+    gap: 3,
+  },
+  leaderboardNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flexWrap: 'wrap',
+  },
+  leaderboardName: {
+    fontFamily: FONTS.bold,
+    fontSize: 13,
+  },
+  youPill: {
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    borderRadius: 4,
+  },
+  youPillText: {
+    fontFamily: FONTS.bold,
+    fontSize: 8,
+    color: '#FFFFFF',
+    letterSpacing: 0.5,
+  },
+  tierTag: {
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    borderRadius: 4,
+    borderWidth: 1,
+  },
+  tierTagText: {
+    fontFamily: FONTS.bold,
+    fontSize: 9,
+  },
+  leaderboardCloudBubble: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignSelf: 'flex-start',
+    maxWidth: '96%',
+  },
+  leaderboardCloudText: {
+    fontFamily: FONTS.regular,
+    fontSize: 10,
+    fontStyle: 'italic',
+  },
+  leaderboardStats: {
+    alignItems: 'flex-end',
+    gap: 2,
+  },
+  leaderboardXP: {
+    fontFamily: FONTS.bold,
+    fontSize: 12,
+  },
+  leaderboardStars: {
+    fontFamily: FONTS.medium,
     fontSize: 11,
   },
 });

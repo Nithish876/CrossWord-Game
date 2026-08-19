@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   SafeAreaView,
+  StatusBar,
   Linking,
   Platform,
 } from 'react-native';
@@ -107,6 +108,7 @@ export const StoreScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} backgroundColor={theme.background} />
       <HeaderBar />
 
       <ScrollView
@@ -211,7 +213,7 @@ export const StoreScreen: React.FC = () => {
                     </Text>
 
                     <View style={[styles.buyBtn, { backgroundColor: theme.primary }]}>
-                      <Text style={styles.buyBtnText}>{pack.price}</Text>
+                      <Text style={[styles.buyBtnText, { color: '#FFFFFF' }]}>{pack.price}</Text>
                     </View>
                   </View>
                 </TouchableOpacity>
@@ -376,7 +378,7 @@ const styles = StyleSheet.create({
   packBadgeText: {
     fontFamily: FONTS.extraBold,
     fontSize: 9,
-    color: '#0B0F19',
+    color: 'white',
     letterSpacing: 0.5,
   },
   packIconHeader: {

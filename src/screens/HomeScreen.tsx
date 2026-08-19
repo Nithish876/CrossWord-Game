@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -15,6 +15,7 @@ import { useSettings } from '../context/SettingsContext';
 import { HeaderBar } from '../components/common/HeaderBar';
 import { RankBadge } from '../components/common/RankBadge';
 import { XPProgressBar } from '../components/common/XPProgressBar';
+import { OnboardingModal } from '../components/common/OnboardingModal';
 import { CustomButton } from '../components/common/CustomButton';
 import { STAGES } from '../data/stages';
 import { LEVELS } from '../data/levels';
@@ -22,7 +23,14 @@ import { FONTS } from '../theme/theme';
 
 export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const { stats, currentRank, progress, isStageUnlocked, isLevelUnlocked } = useProgress();
-  const { theme } = useSettings();
+  const { theme, settings } = useSettings();
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (settings.hasSeenOnboarding === false) {
+      setIsOnboardingOpen(true);
+    }
+  }, [settings.hasSeenOnboarding]);
 
   // Find next uncompleted level to play
   const nextPlayableLevel = React.useMemo(() => {
@@ -40,7 +48,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
-      <StatusBar barStyle="light-content" backgroundColor={theme.background} />
+      <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} backgroundColor={theme.background} />
       <HeaderBar />
 
       <ScrollView
@@ -62,7 +70,7 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         >
           <View style={styles.heroTopRow}>
             <RankBadge rank={currentRank} size="large" showTitle={true} />
-            <View style={[styles.badgePill, { borderColor: currentRank.color, backgroundColor: 'rgba(0, 0, 0, 0.4)' }]}>
+            <View style={[styles.badgePill, { borderColor: currentRank.color, backgroundColor: theme.isDark ? 'rgba(0, 0, 0, 0.4)' : theme.surfaceSubtle }]}>
               <Ionicons name="sparkles" size={12} color={currentRank.color} />
               <Text style={[styles.badgePillText, { color: currentRank.color }]}>
                 Tier {currentRank.level}
@@ -91,18 +99,18 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             style={styles.quickPlayCard}
           >
             <View style={styles.quickPlayContent}>
-              <View style={styles.quickPlayTag}>
-                <Ionicons name="play" size={12} color="#0B0F19" />
-                <Text style={styles.quickPlayTagText}>CONTINUE QUEST</Text>
+              <View style={[styles.quickPlayTag, { backgroundColor: 'rgba(255, 255, 255, 0.2)' }]}>
+                <Ionicons name="play" size={12} color="#FFFFFF" />
+                <Text style={[styles.quickPlayTagText, { color: '#FFFFFF' }]}>CONTINUE QUEST</Text>
               </View>
-              <Text style={styles.quickPlayTitle}>{nextPlayableLevel.title}</Text>
-              <Text style={styles.quickPlaySub}>
+              <Text style={[styles.quickPlayTitle, { color: '#FFFFFF' }]}>{nextPlayableLevel.title}</Text>
+              <Text style={[styles.quickPlaySub, { color: 'rgba(255, 255, 255, 0.88)' }]}>
                 Stage {nextPlayableLevel.stageId} • {nextPlayableLevel.theme} ({nextPlayableLevel.gridSize.rows}x{nextPlayableLevel.gridSize.cols})
               </Text>
             </View>
 
             <View style={styles.quickPlayAction}>
-              <Ionicons name="arrow-forward-circle" size={44} color="#0B0F19" />
+              <Ionicons name="arrow-forward-circle" size={44} color="#FFFFFF" />
             </View>
           </LinearGradient>
         </TouchableOpacity>
@@ -231,7 +239,33 @@ export const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             </View>
           </View>
         </View>
+
+        {/* How to Play Guide Card */}
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={() => setIsOnboardingOpen(true)}
+          style={[styles.guideCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+        >
+          <View style={styles.guideLeft}>
+            <View style={[styles.guideIconBox, { backgroundColor: theme.surfaceSubtle, borderColor: theme.border }]}>
+              <Ionicons name="help-circle-outline" size={22} color={theme.primary} />
+            </View>
+            <View style={styles.guideTextContainer}>
+              <Text style={[styles.guideTitle, { color: theme.text }]}>How to Play Guide</Text>
+              <Text style={[styles.guideSubtitle, { color: theme.textSecondary }]}>
+                Review board controls, typing, clues & hints
+              </Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
+        </TouchableOpacity>
       </ScrollView>
+
+      {/* Onboarding / Tutorial Modal */}
+      <OnboardingModal
+        visible={isOnboardingOpen}
+        onClose={() => setIsOnboardingOpen(false)}
+      />
     </SafeAreaView>
   );
 };
@@ -435,5 +469,41 @@ const styles = StyleSheet.create({
   statTitle: {
     fontFamily: FONTS.regular,
     fontSize: 12,
+  },
+  guideCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    marginTop: 4,
+  },
+  guideLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  guideIconBox: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  guideTextContainer: {
+    flex: 1,
+    gap: 2,
+  },
+  guideTitle: {
+    fontFamily: FONTS.bold,
+    fontSize: 14,
+  },
+  guideSubtitle: {
+    fontFamily: FONTS.regular,
+    fontSize: 11,
+    lineHeight: 15,
   },
 });

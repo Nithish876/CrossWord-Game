@@ -3,6 +3,7 @@ import { CellData, Clue, Direction, LevelData } from '../types';
 import { LEVELS } from '../data/levels';
 import { soundService } from '../services/soundService';
 import { hapticsService } from '../services/hapticsService';
+import { storageService } from '../services/storageService';
 import { useSettings } from './SettingsContext';
 import { useProgress } from './ProgressContext';
 
@@ -123,28 +124,104 @@ export const GameProvider: React.FC<{
   const [earnedStars, setEarnedStars] = useState<number>(0);
   const [completionSummary, setCompletionSummary] = useState<GameContextType['completionSummary']>(null);
 
-  // Set initial selected cell on mount
+  // Set initial selected cell and restore in-progress game on mount
   useEffect(() => {
-    setGridCells(initializeGrid(level));
-    setTimeElapsed(0);
-    setIsPaused(false);
-    setIsCompleted(false);
-    setScore(0);
-    setComboStreak(0);
-    setHintsUsedCount(0);
-    setEarnedStars(0);
-    setCompletionSummary(null);
+    let isMounted = true;
+    const baseGrid = initializeGrid(level);
 
     // Pick first non-blocked cell
+    let defaultSelected: { row: number; col: number } | null = null;
     for (let r = 0; r < level.gridSize.rows; r++) {
       for (let c = 0; c < level.gridSize.cols; c++) {
         if (level.grid[r][c] !== '#') {
-          setSelectedCell({ row: r, col: c });
-          return;
+          defaultSelected = { row: r, col: c };
+          break;
         }
       }
+      if (defaultSelected) break;
     }
+
+    storageService.loadActiveGame(level.id).then((saved) => {
+      if (!isMounted) return;
+      if (saved && saved.levelId === level.id) {
+        // Merge saved cell values
+        const mergedGrid = baseGrid.map((rowArr, r) =>
+          rowArr.map((cell, c) => {
+            const match = saved.gridCells?.find((sc) => sc.row === r && sc.col === c);
+            if (match) {
+              return {
+                ...cell,
+                userValue: match.userValue,
+                isRevealed: match.isRevealed || false,
+                isError: match.isError || false,
+              };
+            }
+            return cell;
+          })
+        );
+        setGridCells(mergedGrid);
+        setSelectedCell(saved.selectedCell || defaultSelected);
+        setDirection(saved.direction || 'across');
+        setTimeElapsed(saved.timeElapsed || 0);
+        setHintsUsedCount(saved.hintsUsedCount || 0);
+        setScore(saved.score || 0);
+        setComboStreak(saved.comboStreak || 0);
+      } else {
+        setGridCells(baseGrid);
+        setSelectedCell(defaultSelected);
+        setDirection('across');
+        setTimeElapsed(0);
+        setHintsUsedCount(0);
+        setScore(0);
+        setComboStreak(0);
+      }
+      setIsPaused(false);
+      setIsCompleted(false);
+      setEarnedStars(0);
+      setCompletionSummary(null);
+    });
+
+    return () => {
+      isMounted = false;
+    };
   }, [level, initializeGrid]);
+
+  // Auto-save active game state on changes
+  useEffect(() => {
+    if (isCompleted) return;
+
+    const serializedCells: { row: number; col: number; userValue: string; isRevealed?: boolean; isError?: boolean }[] = [];
+    let hasEntries = false;
+
+    gridCells.forEach((rowArr) => {
+      rowArr.forEach((cell) => {
+        if (!cell.isBlocked && cell.userValue !== '') {
+          hasEntries = true;
+          serializedCells.push({
+            row: cell.row,
+            col: cell.col,
+            userValue: cell.userValue,
+            isRevealed: cell.isRevealed,
+            isError: cell.isError,
+          });
+        }
+      });
+    });
+
+    if (hasEntries || timeElapsed > 2) {
+      storageService.saveActiveGame(level.id, {
+        levelId: level.id,
+        gridCells: serializedCells,
+        selectedCell,
+        direction,
+        timeElapsed,
+        hintsUsedCount,
+        score,
+        comboStreak,
+        lastUpdated: new Date().toISOString(),
+      });
+    }
+  }, [gridCells, selectedCell, direction, timeElapsed, hintsUsedCount, score, comboStreak, isCompleted, level.id]);
 
   // Timer interval
   useEffect(() => {
@@ -341,6 +418,9 @@ export const GameProvider: React.FC<{
         timeElapsed,
         hintsUsedCount
       );
+
+      // Clear in-progress saved state upon victory
+      storageService.clearActiveGame(level.id);
 
       setCompletionSummary({
         xpGained: completion.xpGained,
@@ -577,6 +657,7 @@ export const GameProvider: React.FC<{
   }, []);
 
   const restartLevel = useCallback(() => {
+    storageService.clearActiveGame(level.id);
     setGridCells(initializeGrid(level));
     setTimeElapsed(0);
     setIsPaused(false);

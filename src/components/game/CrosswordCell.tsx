@@ -65,10 +65,10 @@ const CrosswordCellComponent: React.FC<CrosswordCellProps> = ({
           backgroundColor: getBackgroundColor(),
           borderColor: getBorderColor(),
           borderWidth: isSelected ? 2 : 1,
-          shadowColor: isSelected ? theme.borderGlow : 'transparent',
-          shadowOpacity: isSelected ? 0.8 : 0,
-          shadowRadius: isSelected ? 6 : 0,
-          elevation: isSelected ? 4 : 0,
+          shadowColor: isSelected ? (theme.isDark ? theme.borderGlow : 'rgba(0,0,0,0.06)') : 'transparent',
+          shadowOpacity: isSelected ? (theme.isDark ? 0.8 : 0.1) : 0,
+          shadowRadius: isSelected ? (theme.isDark ? 6 : 2) : 0,
+          elevation: isSelected ? (theme.isDark ? 4 : 1) : 0,
         },
       ]}
     >

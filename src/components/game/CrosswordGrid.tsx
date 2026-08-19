@@ -33,7 +33,9 @@ export const CrosswordGrid: React.FC = () => {
           {
             backgroundColor: theme.surface,
             borderColor: theme.border,
-            shadowColor: theme.primaryGlow,
+            shadowColor: theme.isDark ? theme.primaryGlow : 'rgba(0,0,0,0.06)',
+            shadowOpacity: theme.isDark ? 0.25 : 0.04,
+            elevation: theme.isDark ? 5 : 1,
           },
         ]}
       >

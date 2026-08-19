@@ -12,10 +12,22 @@ interface AuthContextType {
   register: (username: string, email: string, password?: string) => Promise<{ success: boolean; message?: string }>;
   loginWithSocial: (provider: 'google' | 'facebook') => Promise<{ success: boolean; message?: string }>;
   sendPasswordReset: (email: string) => Promise<{ success: boolean; message?: string }>;
+  updateProfile: (updates: Partial<UserProfile>) => Promise<void>;
   logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
+
+const DEFAULT_GUEST_PROFILE: UserProfile = {
+  id: 'guest_player',
+  email: '',
+  username: 'Word Solver',
+  avatarIcon: 'person-outline',
+  avatarColor: '#0284C7',
+  dailyStatus: 'Solving daily crossword puzzles ☕',
+  isLoggedIn: false,
+  joinedDate: new Date().toISOString().split('T')[0],
+};
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -23,7 +35,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     storageService.loadAuth().then((savedUser) => {
-      setUser(savedUser);
+      setUser(savedUser || DEFAULT_GUEST_PROFILE);
       setIsLoading(false);
     });
   }, []);
@@ -40,6 +52,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       id: `user_${Date.now()}`,
       email,
       username: username.charAt(0).toUpperCase() + username.slice(1),
+      avatarIcon: user?.avatarIcon || 'person-outline',
+      avatarColor: user?.avatarColor || '#0284C7',
+      dailyStatus: user?.dailyStatus || 'Solving daily crossword puzzles ☕',
       isLoggedIn: true,
       authProvider: 'email',
       joinedDate: new Date().toISOString().split('T')[0],
@@ -50,7 +65,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     soundService.playCorrectWord();
     hapticsService.success();
     return { success: true };
-  }, []);
+  }, [user]);
 
   const register = useCallback(
     async (username: string, email: string, password?: string): Promise<{ success: boolean; message?: string }> => {
@@ -69,6 +84,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         id: `user_${Date.now()}`,
         email,
         username: username.trim(),
+        avatarIcon: user?.avatarIcon || 'person-outline',
+        avatarColor: user?.avatarColor || '#0284C7',
+        dailyStatus: user?.dailyStatus || 'Solving daily crossword puzzles ☕',
         isLoggedIn: true,
         authProvider: 'email',
         joinedDate: new Date().toISOString().split('T')[0],
@@ -80,7 +98,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       hapticsService.success();
       return { success: true };
     },
-    []
+    [user]
   );
 
   const loginWithSocial = useCallback(
@@ -92,6 +110,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         id: `social_${provider}_${Date.now()}`,
         email: dummyEmail,
         username: dummyNames,
+        avatarIcon: user?.avatarIcon || 'person-outline',
+        avatarColor: user?.avatarColor || '#0284C7',
+        dailyStatus: user?.dailyStatus || 'Solving daily crossword puzzles ☕',
         isLoggedIn: true,
         authProvider: provider,
         joinedDate: new Date().toISOString().split('T')[0],
@@ -103,7 +124,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       hapticsService.success();
       return { success: true };
     },
-    []
+    [user]
   );
 
   const sendPasswordReset = useCallback(async (email: string): Promise<{ success: boolean; message?: string }> => {
@@ -117,9 +138,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: true, message: `Password reset link has been dispatched to ${email}.` };
   }, []);
 
+  const updateProfile = useCallback(
+    async (updates: Partial<UserProfile>): Promise<void> => {
+      setUser((prev) => {
+        const next = { ...(prev || DEFAULT_GUEST_PROFILE), ...updates };
+        storageService.saveAuth(next);
+        return next;
+      });
+      soundService.playTap();
+      hapticsService.light();
+    },
+    []
+  );
+
   const logout = useCallback(async () => {
-    setUser(null);
-    await storageService.saveAuth(null);
+    setUser(DEFAULT_GUEST_PROFILE);
+    await storageService.saveAuth(DEFAULT_GUEST_PROFILE);
     soundService.playTap();
     hapticsService.light();
   }, []);
@@ -133,9 +167,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       register,
       loginWithSocial,
       sendPasswordReset,
+      updateProfile,
       logout,
     }),
-    [user, isLoading, login, register, loginWithSocial, sendPasswordReset, logout]
+    [user, isLoading, login, register, loginWithSocial, sendPasswordReset, updateProfile, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

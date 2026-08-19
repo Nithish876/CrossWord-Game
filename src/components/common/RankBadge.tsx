@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { RankInfo } from '../../types';
 import { FONTS } from '../../theme/theme';
+import { useSettings } from '../../context/SettingsContext';
 
 interface RankBadgeProps {
   rank: RankInfo;
@@ -15,9 +16,10 @@ export const RankBadge: React.FC<RankBadgeProps> = ({
   size = 'medium',
   showTitle = true,
 }) => {
-  const iconSize = size === 'small' ? 14 : size === 'medium' ? 20 : 32;
-  const badgeDiameter = size === 'small' ? 28 : size === 'medium' ? 42 : 64;
-  const fontSize = size === 'small' ? 11 : size === 'medium' ? 14 : 18;
+  const { theme } = useSettings();
+  const iconSize = size === 'small' ? 14 : size === 'medium' ? 20 : 30;
+  const badgeDiameter = size === 'small' ? 28 : size === 'medium' ? 42 : 60;
+  const fontSize = size === 'small' ? 11 : size === 'medium' ? 14 : 17;
 
   return (
     <View style={styles.container}>
@@ -29,7 +31,9 @@ export const RankBadge: React.FC<RankBadgeProps> = ({
             height: badgeDiameter,
             borderRadius: badgeDiameter / 2,
             borderColor: rank.color,
-            shadowColor: rank.glowColor,
+            backgroundColor: theme.isDark ? 'rgba(15, 23, 42, 0.85)' : theme.surface,
+            shadowColor: theme.isDark ? rank.glowColor : 'rgba(0,0,0,0.06)',
+            shadowOpacity: theme.isDark ? 0.6 : 0.08,
           },
         ]}
       >
@@ -41,7 +45,7 @@ export const RankBadge: React.FC<RankBadgeProps> = ({
             {rank.tier}
           </Text>
           {size === 'large' && (
-            <Text style={styles.subTitleText}>{rank.title}</Text>
+            <Text style={[styles.subTitleText, { color: theme.textSecondary }]}>{rank.title}</Text>
           )}
         </View>
       )}
@@ -59,11 +63,9 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(15, 23, 42, 0.85)',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 8,
-    elevation: 6,
+    shadowOffset: { width: 0, height: 1 },
+    shadowRadius: 6,
+    elevation: 3,
   },
   titleContainer: {
     justifyContent: 'center',
@@ -75,6 +77,6 @@ const styles = StyleSheet.create({
   subTitleText: {
     fontFamily: FONTS.regular,
     fontSize: 12,
-    color: '#94A3B8',
   },
 });
+

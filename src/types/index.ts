@@ -115,14 +115,35 @@ export interface Achievement {
   progressValue: number;
 }
 
+export type ThemeId =
+  | 'paper-classic'
+  | 'midnight-black'
+  | 'dark-cyber'
+  | 'cosmic-purple'
+  | 'sunset-amber'
+  | 'emerald-glass';
+
 export interface AppSettings {
   soundEnabled: boolean;
   musicEnabled: boolean;
   hapticsEnabled: boolean;
-  themeId: 'dark-cyber' | 'cosmic-purple' | 'sunset-amber' | 'emerald-glass';
+  themeId: ThemeId;
   autoAdvance: boolean;
   skipFilledCells: boolean;
   highlightRelatedCells: boolean;
+  hasSeenOnboarding?: boolean;
+}
+
+export interface ActiveGameState {
+  levelId: string;
+  gridCells: { row: number; col: number; userValue: string; isRevealed?: boolean; isError?: boolean }[];
+  selectedCell: { row: number; col: number } | null;
+  direction: Direction;
+  timeElapsed: number;
+  hintsUsedCount: number;
+  score: number;
+  comboStreak: number;
+  lastUpdated: string;
 }
 
 export interface DiamondPack {
@@ -141,6 +162,10 @@ export interface UserProfile {
   id: string;
   email: string;
   username: string;
+  avatarIcon?: string;
+  avatarColor?: string;
+  dailyStatus?: string;
+  dailyStatusDate?: string;
   avatarUrl?: string;
   isLoggedIn: boolean;
   authProvider?: 'email' | 'google' | 'facebook';
@@ -162,4 +187,5 @@ export type RootStackParamList = {
   Register: undefined;
   ForgotPassword: undefined;
   StoreModal: undefined;
+  Profile: undefined;
 };

@@ -31,7 +31,7 @@ const GameContent: React.FC<{ navigation: any; onLevelChange: (lvlId: string) =>
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
-      <StatusBar barStyle="light-content" backgroundColor={theme.background} />
+      <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} backgroundColor={theme.background} />
 
       {/* Top HUD */}
       <GameHUD onPausePress={pauseGame} />

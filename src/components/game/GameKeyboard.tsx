@@ -42,8 +42,10 @@ export const GameKeyboard: React.FC<GameKeyboardProps> = ({ onOpenHintModal }) =
     </TouchableOpacity>
   );
 
+  const isDark = theme.isDark;
+
   return (
-    <View style={[styles.keyboardContainer, { backgroundColor: theme.surfaceGlass }]}>
+    <View style={[styles.keyboardContainer, { backgroundColor: theme.surfaceGlass, borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
       {/* Row 1 */}
       <View style={styles.row}>{ROW_1.map(renderKey)}</View>
 
@@ -63,10 +65,11 @@ export const GameKeyboard: React.FC<GameKeyboardProps> = ({ onOpenHintModal }) =
               width: keyWidth * 1.45,
               height: keyHeight,
               borderColor: theme.gold,
+              backgroundColor: isDark ? 'rgba(245, 158, 11, 0.15)' : '#FEF3C7',
             },
           ]}
         >
-          <Ionicons name="bulb" size={18} color={theme.gold} />
+          <Ionicons name="bulb" size={17} color={theme.gold} />
           <Text style={[styles.specialKeyText, { color: theme.gold }]}>HINT</Text>
         </TouchableOpacity>
 
@@ -115,9 +118,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.08,
     shadowRadius: 2,
-    elevation: 2,
+    elevation: 1,
   },
   keyText: {
     fontFamily: FONTS.bold,

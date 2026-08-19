@@ -9,6 +9,7 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  StatusBar,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -32,9 +33,13 @@ export const RegisterScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
 
   const handleRegister = async () => {
     setErrorMsg('');
+    if (!username.trim() || !email.trim() || !password.trim()) {
+      setErrorMsg('Please fill in all fields');
+      return;
+    }
     const res = await register(username, email, password);
     if (res.success) {
-      addCoins(50); // Bonus 50 diamonds for joining!
+      addCoins(50); // Welcome bonus
       navigation.navigate('MainTabs');
     } else {
       setErrorMsg(res.message || 'Registration failed');
@@ -50,6 +55,7 @@ export const RegisterScreen: React.FC<{ navigation: any }> = ({ navigation }) =>
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} backgroundColor={theme.background} />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}

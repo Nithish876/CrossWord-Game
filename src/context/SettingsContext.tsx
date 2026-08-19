@@ -14,6 +14,7 @@ interface SettingsContextType {
   toggleAutoAdvance: () => void;
   toggleHighlightRelated: () => void;
   setThemeId: (themeId: AppSettings['themeId']) => void;
+  setOnboardingSeen: (seen: boolean) => void;
   resetAllSettings: () => void;
 }
 
@@ -73,6 +74,10 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     soundService.playTap();
   };
 
+  const setOnboardingSeen = (seen: boolean) => {
+    updateSettings({ hasSeenOnboarding: seen });
+  };
+
   const resetAllSettings = () => {
     setSettings(DEFAULT_SETTINGS);
     storageService.saveSettings(DEFAULT_SETTINGS);
@@ -81,7 +86,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const theme = useMemo(() => {
-    return THEMES[settings.themeId] || THEMES['dark-cyber'];
+    return THEMES[settings.themeId] || THEMES['paper-classic'];
   }, [settings.themeId]);
 
   const value = useMemo(
@@ -94,6 +99,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       toggleAutoAdvance,
       toggleHighlightRelated,
       setThemeId,
+      setOnboardingSeen,
       resetAllSettings,
     }),
     [settings, theme]

@@ -8,6 +8,7 @@ import {
   Switch,
   Linking,
   SafeAreaView,
+  StatusBar,
   Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -18,6 +19,7 @@ import { useAuth } from '../context/AuthContext';
 import { HeaderBar } from '../components/common/HeaderBar';
 import { THEMES } from '../theme/theme';
 import { FONTS } from '../theme/theme';
+import { OnboardingModal } from '../components/common/OnboardingModal';
 import { AppSettings } from '../types';
 
 export const SettingsScreen: React.FC<{ navigation?: any }> = ({ navigation }) => {
@@ -35,6 +37,7 @@ export const SettingsScreen: React.FC<{ navigation?: any }> = ({ navigation }) =
   const { resetAllProgress } = useProgress();
   const { user, isAuthenticated, logout } = useAuth();
   const [showHowToPlay, setShowHowToPlay] = useState<boolean>(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
 
   const handleOpenPortfolio = async () => {
     const url = 'https://nithishdev-five.vercel.app/';
@@ -69,6 +72,7 @@ export const SettingsScreen: React.FC<{ navigation?: any }> = ({ navigation }) =
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} backgroundColor={theme.background} />
       <HeaderBar />
 
       <ScrollView
@@ -90,8 +94,8 @@ export const SettingsScreen: React.FC<{ navigation?: any }> = ({ navigation }) =
             <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border, paddingVertical: 14 }]}>
               <View style={styles.settingRow}>
                 <View style={styles.settingLeft}>
-                  <View style={[styles.iconCircle, { backgroundColor: theme.primaryGlow }]}>
-                    <Ionicons name="person" size={20} color={theme.primary} />
+                  <View style={[styles.iconCircle, { backgroundColor: user?.avatarColor || theme.primary }]}>
+                    <Ionicons name={(user?.avatarIcon as any) || 'person'} size={20} color="#FFFFFF" />
                   </View>
                   <View style={styles.settingTextGroup}>
                     <Text style={[styles.settingLabel, { color: theme.text }]}>{user.username}</Text>
@@ -126,6 +130,37 @@ export const SettingsScreen: React.FC<{ navigation?: any }> = ({ navigation }) =
               <Ionicons name="chevron-forward" size={20} color={theme.primary} />
             </TouchableOpacity>
           )}
+        </View>
+
+        {/* Profile & Avatar Quick Customizer Card */}
+        <View style={styles.section}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => navigation?.navigate('Profile')}
+            style={[styles.authPromoCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
+          >
+            <View style={styles.authPromoLeft}>
+              <View
+                style={[
+                  styles.iconCircle,
+                  {
+                    backgroundColor: user?.avatarColor || theme.primary,
+                  },
+                ]}
+              >
+                <Ionicons name={(user?.avatarIcon as any) || 'person-outline'} size={20} color="#FFFFFF" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.authPromoTitle, { color: theme.text }]}>
+                  Customize Avatar & Status
+                </Text>
+                <Text style={[styles.authPromoSub, { color: theme.textSecondary }]} numberOfLines={1}>
+                  "{user?.dailyStatus || 'Set your daily thought cloud status'}"
+                </Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={theme.textSecondary} />
+          </TouchableOpacity>
         </View>
 
         {/* Audio & Haptics Section */}
@@ -200,12 +235,11 @@ export const SettingsScreen: React.FC<{ navigation?: any }> = ({ navigation }) =
             </View>
           </View>
         </View>
-
-        {/* Gameplay Preferences */}
+ 
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.text }]}>Gameplay Preferences</Text>
           <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            {/* Auto Advance */}
+       
             <View style={styles.settingRow}>
               <View style={styles.settingLeft}>
                 <View style={[styles.iconCircle, { backgroundColor: 'rgba(0, 245, 155, 0.15)' }]}>
@@ -227,8 +261,7 @@ export const SettingsScreen: React.FC<{ navigation?: any }> = ({ navigation }) =
             </View>
 
             <View style={[styles.divider, { backgroundColor: theme.border }]} />
-
-            {/* Highlight Intersecting */}
+ 
             <View style={styles.settingRow}>
               <View style={styles.settingLeft}>
                 <View style={[styles.iconCircle, { backgroundColor: 'rgba(255, 215, 0, 0.15)' }]}>
@@ -250,8 +283,7 @@ export const SettingsScreen: React.FC<{ navigation?: any }> = ({ navigation }) =
             </View>
           </View>
         </View>
-
-        {/* Visual Themes */}
+ 
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.text }]}>Visual Themes</Text>
           <View style={styles.themeGrid}>
@@ -290,43 +322,28 @@ export const SettingsScreen: React.FC<{ navigation?: any }> = ({ navigation }) =
           </View>
         </View>
 
-        {/* How to Play Collapsible */}
+       
         <View style={styles.section}>
           <TouchableOpacity
             activeOpacity={0.8}
-            onPress={() => setShowHowToPlay(!showHowToPlay)}
+            onPress={() => setIsOnboardingOpen(true)}
             style={[styles.howToPlayHeader, { backgroundColor: theme.surface, borderColor: theme.border }]}
           >
             <View style={styles.settingLeft}>
-              <Ionicons name="help-circle" size={22} color={theme.primary} />
-              <Text style={[styles.settingLabel, { color: theme.text }]}>How to Play & Rules</Text>
+              <Ionicons name="help-circle-outline" size={22} color={theme.primary} />
+              <Text style={[styles.settingLabel, { color: theme.text }]}>How to Play & Guide</Text>
             </View>
-            <Ionicons
-              name={showHowToPlay ? 'chevron-up' : 'chevron-down'}
-              size={20}
-              color={theme.textSecondary}
-            />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={{ fontFamily: FONTS.medium, fontSize: 12, color: theme.primary }}>Open Guide</Text>
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={theme.textSecondary}
+              />
+            </View>
           </TouchableOpacity>
-
-          {showHowToPlay && (
-            <View style={[styles.howToPlayBody, { backgroundColor: theme.surfaceSubtle, borderColor: theme.border }]}>
-              <Text style={[styles.ruleText, { color: theme.textSecondary }]}>
-                • <Text style={{ color: theme.text, fontFamily: FONTS.bold }}>Tap any square</Text> to select it. Tap again to flip between Across and Down.
-              </Text>
-              <Text style={[styles.ruleText, { color: theme.textSecondary }]}>
-                • <Text style={{ color: theme.text, fontFamily: FONTS.bold }}>Type letters</Text> using the fast keypad below the board.
-              </Text>
-              <Text style={[styles.ruleText, { color: theme.textSecondary }]}>
-                • <Text style={{ color: theme.text, fontFamily: FONTS.bold }}>Earn 3 Stars</Text> by solving quickly with minimal hints.
-              </Text>
-              <Text style={[styles.ruleText, { color: theme.textSecondary }]}>
-                • <Text style={{ color: theme.text, fontFamily: FONTS.bold }}>Gain XP & Ranks</Text> from Rookie I all the way to Legendary!
-              </Text>
-            </View>
-          )}
         </View>
-
-        {/* Reset Data */}
+ 
         <View style={styles.section}>
           <TouchableOpacity
             activeOpacity={0.8}
@@ -337,8 +354,7 @@ export const SettingsScreen: React.FC<{ navigation?: any }> = ({ navigation }) =
             <Text style={[styles.resetBtnText, { color: theme.error }]}>Reset All Game Progress</Text>
           </TouchableOpacity>
         </View>
-
-        {/* Developer Portfolio Card & Footer */}
+ 
         <LinearGradient
           colors={theme.cardGradient}
           start={{ x: 0, y: 0 }}
@@ -354,8 +370,7 @@ export const SettingsScreen: React.FC<{ navigation?: any }> = ({ navigation }) =
               <Text style={[styles.appVersion, { color: theme.textMuted }]}>Version 1.0.0 • 60 FPS Engine</Text>
             </View>
           </View>
-
-          {/* Portfolio CTA */}
+ 
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={handleOpenPortfolio}
@@ -368,10 +383,10 @@ export const SettingsScreen: React.FC<{ navigation?: any }> = ({ navigation }) =
               style={styles.portfolioBtn}
             >
               <View style={styles.portfolioBtnContent}>
-                <Ionicons name="globe-outline" size={20} color="#0B0F19" />
-                <Text style={styles.portfolioBtnText}>Visit Developer Portfolio</Text>
+                <Ionicons name="globe-outline" size={20} color="#FFFFFF" />
+                <Text style={[styles.portfolioBtnText, { color: '#FFFFFF' }]}>Visit Developer Portfolio</Text>
               </View>
-              <Ionicons name="open-outline" size={18} color="#0B0F19" />
+              <Ionicons name="open-outline" size={18} color="#FFFFFF" />
             </LinearGradient>
           </TouchableOpacity>
 
@@ -395,6 +410,12 @@ export const SettingsScreen: React.FC<{ navigation?: any }> = ({ navigation }) =
           </Text>
         </LinearGradient>
       </ScrollView>
+
+      {/* Onboarding / Tutorial Modal */}
+      <OnboardingModal
+        visible={isOnboardingOpen}
+        onClose={() => setIsOnboardingOpen(false)}
+      />
     </SafeAreaView>
   );
 };

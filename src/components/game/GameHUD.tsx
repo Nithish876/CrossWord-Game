@@ -47,9 +47,10 @@ export const GameHUD: React.FC<GameHUDProps> = ({ onPausePress }) => {
       </View>
 
       {/* Timer & Score Pills */}
+      {/* Timer & Score Pills */}
       <View style={styles.rightStats}>
         {comboStreak > 1 && (
-          <View style={[styles.comboPill, { borderColor: theme.accent }]}>
+          <View style={[styles.comboPill, { borderColor: theme.accent, backgroundColor: theme.isDark ? 'rgba(255, 0, 122, 0.15)' : '#FDF2F8' }]}>
             <Ionicons name="flame" size={13} color={theme.accent} />
             <Text style={[styles.comboText, { color: theme.accent }]}>
               {comboStreak}x
@@ -57,14 +58,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({ onPausePress }) => {
           </View>
         )}
 
-        <View style={[styles.timerPill, { borderColor: theme.border }]}>
+        <View style={[styles.timerPill, { borderColor: theme.border, backgroundColor: theme.isDark ? 'rgba(255, 255, 255, 0.05)' : theme.surfaceSubtle }]}>
           <Ionicons name="time-outline" size={14} color={theme.textSecondary} />
           <Text style={[styles.timerText, { color: theme.textSecondary }]}>
             {timeFormatted}
           </Text>
         </View>
 
-        <View style={[styles.scorePill, { borderColor: theme.primary, backgroundColor: 'rgba(0, 229, 255, 0.1)' }]}>
+        <View style={[styles.scorePill, { borderColor: theme.primary, backgroundColor: theme.isDark ? theme.primaryGlow : theme.surfaceSubtle }]}>
           <Text style={[styles.scoreText, { color: theme.primary }]}>
             {score}
           </Text>
@@ -81,7 +82,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth * 2,
   },
   actionBtn: {
     width: 38,
@@ -111,10 +112,9 @@ const styles = StyleSheet.create({
   comboPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 0, 122, 0.15)',
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 4,
+    borderRadius: 10,
     borderWidth: 1,
     gap: 2,
   },
@@ -125,7 +125,6 @@ const styles = StyleSheet.create({
   timerPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(30, 41, 59, 0.6)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 10,

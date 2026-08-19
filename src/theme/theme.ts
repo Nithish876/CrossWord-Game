@@ -1,6 +1,7 @@
 export interface ThemeColors {
   id: string;
   name: string;
+  isDark: boolean;
   background: string;
   surface: string;
   surfaceSubtle: string;
@@ -46,9 +47,98 @@ export interface ThemeColors {
 }
 
 export const THEMES: Record<string, ThemeColors> = {
+  'paper-classic': {
+    id: 'paper-classic',
+    name: 'Classic Paper',
+    isDark: false,
+    background: '#F9F8F5',
+    surface: '#FFFFFF',
+    surfaceSubtle: '#F2ECE4',
+    surfaceGlass: 'rgba(255, 255, 255, 0.95)',
+    border: '#E2DCD2',
+    borderGlow: 'rgba(30, 41, 59, 0.08)',
+    primary: '#1E293B',
+    primaryGlow: 'rgba(30, 41, 59, 0.08)',
+    secondary: '#475569',
+    accent: '#B91C1C',
+    warning: '#D97706',
+    error: '#DC2626',
+    success: '#15803D',
+    gold: '#B45309',
+    text: '#1C1917',
+    textSecondary: '#57534E',
+    textMuted: '#A8A29E',
+    textInverse: '#FFFFFF',
+    
+    cellBg: '#FFFFFF',
+    cellBlocked: '#1C1917',
+    cellBorder: '#D6CEC2',
+    cellActiveBg: '#E0E7FF',
+    cellActiveBorder: '#1E293B',
+    cellHighlightBg: '#F1F5F9',
+    cellCorrectBg: '#DCFCE7',
+    cellErrorBg: '#FEE2E2',
+    cellText: '#18181B',
+    cellNumberText: '#78716C',
+    
+    keyBg: '#FFFFFF',
+    keySpecialBg: '#EBE5DA',
+    keyText: '#1C1917',
+    keyBorder: '#D8D1C5',
+    
+    primaryGradient: ['#1E293B', '#334155'],
+    cardGradient: ['#FFFFFF', '#F6F3ED'],
+    accentGradient: ['#DC2626', '#991B1B'],
+    goldGradient: ['#D97706', '#92400E'],
+  },
+  'midnight-black': {
+    id: 'midnight-black',
+    name: 'Midnight Black',
+    isDark: true,
+    background: '#000000',
+    surface: '#0C0C0C',
+    surfaceSubtle: '#171717',
+    surfaceGlass: 'rgba(12, 12, 12, 0.9)',
+    border: '#27272A',
+    borderGlow: 'rgba(255, 255, 255, 0.2)',
+    primary: '#F4F4F5',
+    primaryGlow: 'rgba(255, 255, 255, 0.15)',
+    secondary: '#A1A1AA',
+    accent: '#E11D48',
+    warning: '#F59E0B',
+    error: '#EF4444',
+    success: '#22C55E',
+    gold: '#FBBF24',
+    text: '#FAFAFA',
+    textSecondary: '#A1A1AA',
+    textMuted: '#71717A',
+    textInverse: '#000000',
+    
+    cellBg: '#121212',
+    cellBlocked: '#000000',
+    cellBorder: '#27272A',
+    cellActiveBg: '#27272A',
+    cellActiveBorder: '#FAFAFA',
+    cellHighlightBg: '#1C1C1E',
+    cellCorrectBg: '#052E16',
+    cellErrorBg: '#450A0A',
+    cellText: '#FAFAFA',
+    cellNumberText: '#A1A1AA',
+    
+    keyBg: '#18181B',
+    keySpecialBg: '#0E0E11',
+    keyText: '#FAFAFA',
+    keyBorder: '#27272A',
+    
+    primaryGradient: ['#27272A', '#09090B'],
+    cardGradient: ['#141414', '#050505'],
+    accentGradient: ['#E11D48', '#9F1239'],
+    goldGradient: ['#FBBF24', '#B45309'],
+  },
   'dark-cyber': {
     id: 'dark-cyber',
     name: 'Cyberpunk Neon',
+    isDark: true,
     background: '#0B0F19',
     surface: '#151C2C',
     surfaceSubtle: '#1C263B',
@@ -92,6 +182,7 @@ export const THEMES: Record<string, ThemeColors> = {
   'cosmic-purple': {
     id: 'cosmic-purple',
     name: 'Cosmic Nebula',
+    isDark: true,
     background: '#0D071E',
     surface: '#1A103C',
     surfaceSubtle: '#261854',
@@ -135,6 +226,7 @@ export const THEMES: Record<string, ThemeColors> = {
   'sunset-amber': {
     id: 'sunset-amber',
     name: 'Sunset Gold',
+    isDark: true,
     background: '#150E07',
     surface: '#261A10',
     surfaceSubtle: '#3A2718',
@@ -178,6 +270,7 @@ export const THEMES: Record<string, ThemeColors> = {
   'emerald-glass': {
     id: 'emerald-glass',
     name: 'Emerald Matrix',
+    isDark: true,
     background: '#041711',
     surface: '#0A2920',
     surfaceSubtle: '#103C30',
